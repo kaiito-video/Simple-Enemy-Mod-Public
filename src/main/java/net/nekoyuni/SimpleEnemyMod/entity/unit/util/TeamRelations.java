@@ -1,5 +1,7 @@
 package net.nekoyuni.SimpleEnemyMod.entity.unit.util;
 
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.Team;
@@ -21,14 +23,8 @@ public final class TeamRelations {
             return false;
         }
 
-        Player pa = resolvePlayer(a);
-        Player pb = resolvePlayer(b);
-        if (pa == null || pb == null) {
-            return false;
-        }
-
-        Team ta = pa.getTeam();
-        Team tb = pb.getTeam();
+        Team ta = resolveTeam(a);
+        Team tb = resolveTeam(b);
         if (ta == null || tb == null) {
             return false;
         }
@@ -36,16 +32,29 @@ public final class TeamRelations {
         return ta == tb || ta.isAlliedTo(tb);
     }
 
-    private static Player resolvePlayer(Entity entity) {
+    private static Team resolveTeam(Entity entity) {
         if (entity instanceof Player player) {
-            return player;
+            return player.getTeam();
         }
         if (entity instanceof PmcUnitEntity pmc) {
             UUID owner = pmc.getOwnerUUID();
             if (owner == null) {
                 return null;
             }
-            return pmc.level().getPlayerByUUID(owner);
+            MinecraftServer server = pmc.getServer();
+            if (server == null) {
+                return null;
+            }
+            ServerPlayer online = server.getPlayerList().getPlayer(owner);
+            if (online != null) {
+                pmc.setOwnerName(online.getScoreboardName());
+                return online.getTeam();
+            }
+            String name = pmc.getOwnerName();
+            if (name == null) {
+                return null;
+            }
+            return server.getScoreboard().getPlayersTeam(name);
         }
         return null;
     }
