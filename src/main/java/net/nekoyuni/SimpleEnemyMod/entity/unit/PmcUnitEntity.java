@@ -233,7 +233,7 @@ public class PmcUnitEntity extends AbstractUnit implements ICommandableMob {
                 return false;
             }
 
-            if (UnitFactionTags.isFriendlyToPmc(target)) {
+            if (UnitFactionTags.isFriendlyToPmc(this, target)) {
                 return false;
             }
 
@@ -243,6 +243,11 @@ public class PmcUnitEntity extends AbstractUnit implements ICommandableMob {
 
             if (target instanceof AbstractUnit) {
                 return !UnitFactionTags.isSameTaggedFaction(this, target);
+            }
+
+
+            if (FactionsConfig.TEAM_SYSTEM_ENABLED.get() && target instanceof Player) {
+                return true;
             }
 
             return target instanceof Enemy;
@@ -363,8 +368,8 @@ public class PmcUnitEntity extends AbstractUnit implements ICommandableMob {
     // patch: prevent entity returns fire
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        if (target instanceof Player
-                || (target != null && UnitFactionTags.isFriendlyToPmc(target))) {
+        if ((target instanceof Player && !FactionsConfig.TEAM_SYSTEM_ENABLED.get())
+                || (target != null && UnitFactionTags.isFriendlyToPmc(this, target))) {
             return;
         }
         super.setTarget(target);
