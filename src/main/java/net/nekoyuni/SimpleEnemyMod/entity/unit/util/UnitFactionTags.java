@@ -96,6 +96,15 @@ public final class UnitFactionTags {
                 || (FactionsConfig.US_UNITS_FRIENDLY.get() && isUsUnit(target));
     }
 
+    public static boolean isFriendlyToPmc(LivingEntity pmc, LivingEntity target) {
+        if (FactionsConfig.TEAM_SYSTEM_ENABLED.get()
+                && pmc != null && target != null
+                && (target instanceof Player || isPmcUnit(target))) {
+            return pmc == target || TeamRelations.isSameTeam(pmc, target);
+        }
+        return isFriendlyToPmc(target);
+    }
+
     public static boolean isFriendlyToRu(LivingEntity target) {
         return isRuUnit(target)
                 || (FactionsConfig.RU_UNITS_FRIENDLY.get() && isPmcUnit(target))
