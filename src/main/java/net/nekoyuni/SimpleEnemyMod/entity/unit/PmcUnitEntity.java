@@ -111,6 +111,10 @@ public class PmcUnitEntity extends AbstractUnit implements ICommandableMob {
             this.setOwner(tag.getUUID("OwnerUUID"));
         }
 
+        if (tag.contains("OwnerName")) {
+            this.ownerName = tag.getString("OwnerName");
+        }
+
         if (tag.contains("MoveX")) {
             this.moveOrderPosition = new Vec3(tag.getDouble("MoveX"), tag.getDouble("MoveY"), tag.getDouble("MoveZ"));
         }
@@ -135,6 +139,10 @@ public class PmcUnitEntity extends AbstractUnit implements ICommandableMob {
 
         if (this.getOwnerUUID() != null) {
             tag.putUUID("OwnerUUID", this.getOwnerUUID());
+        }
+
+        if (this.ownerName != null) {
+            tag.putString("OwnerName", this.ownerName);
         }
 
         if (this.moveOrderPosition != Vec3.ZERO) {
@@ -405,6 +413,16 @@ public class PmcUnitEntity extends AbstractUnit implements ICommandableMob {
 
     public boolean isOwnedBy(Player player) {
         return player.getUUID().equals(this.getOwnerUUID());
+    }
+
+    private String ownerName;
+
+    public String getOwnerName() {
+        return this.ownerName;
+    }
+
+    public void setOwnerName(String name) {
+        this.ownerName = name;
     }
 
     public void setFormationIndex(int index) {
