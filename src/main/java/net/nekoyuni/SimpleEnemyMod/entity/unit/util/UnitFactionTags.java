@@ -62,6 +62,10 @@ public final class UnitFactionTags {
             return false;
         }
 
+        if (FactionsConfig.TEAM_SYSTEM_ENABLED.get() && isPmcUnit(first) && isPmcUnit(second)) {
+            return TeamRelations.isSameTeam(first, second);
+        }
+
         return (isPmcUnit(first) && isPmcUnit(second))
                 || (isRuUnit(first) && isRuUnit(second))
                 || (isUsUnit(first) && isUsUnit(second));
@@ -70,6 +74,13 @@ public final class UnitFactionTags {
     public static boolean isFriendlyFire(Entity victim, Entity attacker) {
         if (victim == null || attacker == null || victim == attacker) {
             return false;
+        }
+
+        if (FactionsConfig.TEAM_SYSTEM_ENABLED.get()
+                && (victim instanceof Player || isPmcUnit(victim))
+                && (attacker instanceof Player || isPmcUnit(attacker))) {
+            return FactionsConfig.FRIENDLY_FIRE_BLOCKED.get()
+                    && TeamRelations.isSameTeam(victim, attacker);
         }
 
         if (isSameTaggedFaction(victim, attacker)) {
