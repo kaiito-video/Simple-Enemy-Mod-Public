@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.nekoyuni.SimpleEnemyMod.SimpleEnemyMod;
 import net.nekoyuni.SimpleEnemyMod.config.common.FactionsConfig;
+import net.nekoyuni.SimpleEnemyMod.entity.unit.PmcUnitEntity;
 
 public final class UnitFactionTags {
 
@@ -100,7 +101,13 @@ public final class UnitFactionTags {
         if (FactionsConfig.TEAM_SYSTEM_ENABLED.get()
                 && pmc != null && target != null
                 && (target instanceof Player || isPmcUnit(target))) {
-            return pmc == target || TeamRelations.isSameTeam(pmc, target);
+            if (pmc == target) {
+                return true;
+            }
+            if (pmc instanceof PmcUnitEntity unit && unit.getOwnerUUID() == null) {
+                return isFriendlyToPmc(target);
+            }
+            return TeamRelations.isSameTeam(pmc, target);
         }
         return isFriendlyToPmc(target);
     }
