@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.nekoyuni.SimpleEnemyMod.config.common.FactionsConfig;
 import net.nekoyuni.SimpleEnemyMod.config.common.TacticalAiConfig;
 import net.nekoyuni.SimpleEnemyMod.entity.unit.AbstractUnit;
 import net.nekoyuni.SimpleEnemyMod.entity.unit.util.UnitFactionTags;
@@ -82,7 +83,8 @@ public final class CombatSoundAwarenessManager {
         if (UnitFactionTags.isSameTaggedFaction(listener, source) || UnitFactionTags.isFriendlyFire(listener, source)) {
             return false;
         }
-        if (source instanceof Player && UnitFactionTags.isPmcUnit(listener)) {
+        if (source instanceof Player && UnitFactionTags.isPmcUnit(listener)
+                && !FactionsConfig.TEAM_SYSTEM_ENABLED.get()) {
             return false;
         }
         if (source instanceof LivingEntity livingSource) {
