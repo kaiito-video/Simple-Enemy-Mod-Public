@@ -63,7 +63,8 @@ public final class UnitFactionTags {
             return false;
         }
 
-        if (FactionsConfig.TEAM_SYSTEM_ENABLED.get() && isPmcUnit(first) && isPmcUnit(second)) {
+        if (FactionsConfig.TEAM_SYSTEM_ENABLED.get() && isPmcUnit(first) && isPmcUnit(second)
+                && !isUnownedPmc(first) && !isUnownedPmc(second)) {
             return TeamRelations.isSameTeam(first, second);
         }
 
@@ -79,7 +80,8 @@ public final class UnitFactionTags {
 
         if (FactionsConfig.TEAM_SYSTEM_ENABLED.get()
                 && (victim instanceof Player || isPmcUnit(victim))
-                && (attacker instanceof Player || isPmcUnit(attacker))) {
+                && (attacker instanceof Player || isPmcUnit(attacker))
+                && !isUnownedPmc(victim) && !isUnownedPmc(attacker)) {
             return FactionsConfig.FRIENDLY_FIRE_BLOCKED.get()
                     && TeamRelations.isSameTeam(victim, attacker);
         }
@@ -100,7 +102,8 @@ public final class UnitFactionTags {
     public static boolean isFriendlyToPmc(LivingEntity pmc, LivingEntity target) {
         if (FactionsConfig.TEAM_SYSTEM_ENABLED.get()
                 && pmc != null && target != null
-                && (target instanceof Player || isPmcUnit(target))) {
+                && (target instanceof Player || isPmcUnit(target))
+                && !isUnownedPmc(target)) {
             if (pmc == target) {
                 return true;
             }
@@ -122,6 +125,10 @@ public final class UnitFactionTags {
         return isUsUnit(target)
                 || (FactionsConfig.US_UNITS_FRIENDLY.get() && isPmcUnit(target))
                 || (FactionsConfig.US_UNITS_FRIENDLY.get() && target instanceof Player);
+    }
+
+    private static boolean isUnownedPmc(Entity entity) {
+        return entity instanceof PmcUnitEntity unit && unit.getOwnerUUID() == null;
     }
 
     private static boolean isIn(Entity entity, TagKey<EntityType<?>> tag) {
