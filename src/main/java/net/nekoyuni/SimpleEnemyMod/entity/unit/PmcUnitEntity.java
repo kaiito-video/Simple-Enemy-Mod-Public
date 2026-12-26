@@ -441,6 +441,19 @@ public class PmcUnitEntity extends AbstractUnit implements ICommandableMob {
         return this.entityData.get(ATTACK_TARGET_ID);
     }
 
+    public void dropFriendlyTarget() {
+        LivingEntity current = this.getTarget();
+        if (current == null || !UnitFactionTags.isFriendlyToPmc(this, current)) {
+            return;
+        }
+        this.targetSelector.getAvailableGoals().forEach(wrapped -> {
+            if (wrapped.isRunning()) {
+                wrapped.stop();
+            }
+        });
+        this.setTarget(null);
+    }
+
     public boolean isFireAllowed() {
         return this.getOrder() != OrderType.CEASE_FIRE;
     }

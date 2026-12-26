@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.nekoyuni.SimpleEnemyMod.SimpleEnemyMod;
 import net.nekoyuni.SimpleEnemyMod.config.common.FactionsConfig;
 import net.nekoyuni.SimpleEnemyMod.entity.unit.PmcUnitEntity;
+import net.nekoyuni.SimpleEnemyMod.stance.StanceManager;
 
 public final class UnitFactionTags {
 
@@ -52,7 +53,7 @@ public final class UnitFactionTags {
             return isFriendlyToRu(other);
         }
         if (isPmcUnit(npc)) {
-            return isFriendlyToPmc(other);
+            return isFriendlyToPmc(npc, other);
         }
 
         return false;
@@ -110,7 +111,8 @@ public final class UnitFactionTags {
             if (pmc instanceof PmcUnitEntity unit && unit.getOwnerUUID() == null) {
                 return isFriendlyToPmc(target);
             }
-            return TeamRelations.isSameTeam(pmc, target);
+            return TeamRelations.isSameTeam(pmc, target)
+                    || (pmc instanceof PmcUnitEntity neutral && StanceManager.isNeutralToward(neutral, target));
         }
         return isFriendlyToPmc(target);
     }

@@ -23,6 +23,11 @@ public final class TeamRelations {
             return false;
         }
 
+        UUID ownerA = ownerOf(a);
+        if (ownerA != null && ownerA.equals(ownerOf(b))) {
+            return true;
+        }
+
         Team ta = resolveTeam(a);
         Team tb = resolveTeam(b);
         if (ta == null || tb == null) {
@@ -32,7 +37,14 @@ public final class TeamRelations {
         return ta == tb || ta.isAlliedTo(tb);
     }
 
-    private static Team resolveTeam(Entity entity) {
+    private static UUID ownerOf(Entity entity) {
+        if (entity instanceof Player player) {
+            return player.getUUID();
+        }
+        return entity instanceof PmcUnitEntity pmc ? pmc.getOwnerUUID() : null;
+    }
+
+    public static Team resolveTeam(Entity entity) {
         if (entity instanceof Player player) {
             return player.getTeam();
         }
